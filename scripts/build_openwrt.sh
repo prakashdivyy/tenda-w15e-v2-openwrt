@@ -4,21 +4,25 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 BUILD_DIR="${PORT_DIR}/openwrt-build"
-BRANCH="openwrt-23.05"
+BRANCH="main"
+OPENWRT_COMMIT="6bd48701eff9ac65bb626b6c903f5f2155bbfa6e"
 
 echo "=========================================================="
-echo " OpenWrt Build Setup for Tenda W15E v2.0"
+echo " OpenWrt SNAPSHOT (r27123-6bd48701 / Kernel 6.18.64)"
+echo " Build Setup for Tenda W15E v2.0"
 echo "=========================================================="
 
 # 1. Clone OpenWrt
 if [ ! -d "${BUILD_DIR}/.git" ]; then
     echo "[1/5] Cloning OpenWrt ${BRANCH}..."
-    git clone --depth 1 -b "${BRANCH}" https://github.com/openwrt/openwrt.git "${BUILD_DIR}"
+    git clone -b "${BRANCH}" https://github.com/openwrt/openwrt.git "${BUILD_DIR}"
 else
-    echo "[1/5] OpenWrt source tree already exists in ${BUILD_DIR}."
+    echo "[1/5] OpenWrt source tree already exists in ${BUILD_DIR}; fetching ${BRANCH}..."
+    git -C "${BUILD_DIR}" fetch origin "${BRANCH}"
 fi
 
 cd "${BUILD_DIR}"
+git checkout "${OPENWRT_COMMIT}"
 
 # 2. Update Feeds
 echo "[2/5] Updating and installing OpenWrt feeds..."

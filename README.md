@@ -1,6 +1,21 @@
 # OpenWrt Port for Tenda W15E v2.0
 
-This repository contains all source code, Device Tree configurations, patches, automated build scripts, and utilities for building and flashing **OpenWrt 23.05** onto the **Tenda W15E v2.0** enterprise wireless router.
+This repository contains all source code, Device Tree configurations, patches, automated build scripts, and utilities for building and flashing **OpenWrt SNAPSHOT (`r27123-6bd48701` / Kernel 6.18.64 / LuCI)** onto the **Tenda W15E v2.0** enterprise wireless router.
+
+---
+
+## System Specifications
+
+| Property | Value |
+| :--- | :--- |
+| **Model** | Tenda W15E v2.0 (`tenda,w15e-v2`) |
+| **Architecture** | Qualcomm Atheros QCA9531 (`mips_24kc`, MIPS 24Kc) |
+| **Target Platform** | `ath79/generic` |
+| **Firmware Version** | `OpenWrt SNAPSHOT r27123-6bd48701 / LuCI 0.261121.66053` |
+| **Kernel Version** | `6.18.64` |
+| **OpenWrt Commit** | `6bd48701eff9ac65bb626b6c903f5f2155bbfa6e` |
+| **Web Interface** | LuCI `0.261121.66053` (`http://192.168.1.1`) |
+| **Filesystem** | SquashFS + JFFS2 overlay (`16064k` firmware image size) |
 
 ---
 

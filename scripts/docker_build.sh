@@ -6,7 +6,7 @@ PORT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 IMAGE_NAME="openwrt-tenda-builder"
 USER_ID="$(id -u)"
 GROUP_ID="$(id -g)"
-CACHE_VOLUME="openwrt-tenda-cache"
+CACHE_VOLUME="openwrt-tenda-snapshot-cache"
 
 echo "=========================================================="
 echo " Building Docker Build Container"
@@ -23,24 +23,32 @@ docker build \
 
 echo ""
 echo "=========================================================="
-echo " Launching OpenWrt Compilation Inside Container"
+echo " Launching OpenWrt SNAPSHOT (r27123-6bd48701 / Kernel 6.18.64)"
+echo " Compilation Inside Container"
 echo "=========================================================="
 
 docker run --rm -i \
+    --dns 1.1.1.1 --dns 8.8.8.8 \
     -v "${PORT_DIR}:/work:ro" \
     -v "${PORT_DIR}/bin:/output" \
     -v "${CACHE_VOLUME}:/home/builduser" \
     "${IMAGE_NAME}" bash -c '
 set -euo pipefail
-BRANCH="openwrt-23.05"
+BRANCH="main"
+OPENWRT_COMMIT="6bd48701eff9ac65bb626b6c903f5f2155bbfa6e"
 NPROC=$(nproc)
 
 if [ ! -d "openwrt/.git" ]; then
     echo "[1/6] Cloning OpenWrt ${BRANCH}..."
-    git clone --depth 1 -b "${BRANCH}" https://github.com/openwrt/openwrt.git openwrt
+    git clone -b "${BRANCH}" https://github.com/openwrt/openwrt.git openwrt
+else
+    echo "[1/6] Updating existing OpenWrt repository..."
+    git -C openwrt fetch origin "${BRANCH}"
 fi
 
 cd openwrt
+git checkout -- target/linux/ath79/image/generic.mk 2>/dev/null || true
+git checkout "${OPENWRT_COMMIT}"
 
 echo "[2/6] Updating and installing feeds..."
 ./scripts/feeds update -a
@@ -50,8 +58,11 @@ echo "[3/6] Installing Tenda W15E v2.0 Device Tree and profile..."
 cp -v /work/dts/qca9531_tenda_w15e-v2.dts target/linux/ath79/dts/
 
 git checkout target/linux/ath79/image/generic.mk 2>/dev/null || true
-
-cat << "EOF" >> target/linux/ath79/image/generic.mk
+if git apply --check /work/patches/01-add-tenda-w15e-v2.patch >/dev/null 2>&1; then
+    git apply /work/patches/01-add-tenda-w15e-v2.patch
+    echo "       Applied /work/patches/01-add-tenda-w15e-v2.patch cleanly."
+else
+    cat << "EOF" >> target/linux/ath79/image/generic.mk
 
 define Device/tenda_w15e-v2
   SOC := qca9531
@@ -64,7 +75,8 @@ define Device/tenda_w15e-v2
 endef
 TARGET_DEVICES += tenda_w15e-v2
 EOF
-echo "       Registered Device/tenda_w15e-v2 in generic.mk"
+    echo "       Registered Device/tenda_w15e-v2 in generic.mk (fallback append)"
+fi
 
 echo "[4/6] Creating build configuration..."
 rm -f .config
@@ -86,7 +98,8 @@ rm -rf build_dir/target-mips_24kc_musl/root-ath79 staging_dir/target-mips_24kc_m
 
 make defconfig
 
-echo "[5/6] Starting compilation with ${NPROC} parallel jobs..."
+echo "[5/6] Downloading sources and starting compilation with ${NPROC} parallel jobs..."
+make download -j4 || make download -j1 V=s
 make -j"${NPROC}" || make -j1 V=s
 
 echo "[6/6] Copying compiled firmware binaries to output directory..."

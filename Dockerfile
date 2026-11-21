@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential clang flex bison g++ gawk gettext git \
     libncurses-dev libssl-dev python3 python3-setuptools python3-distutils rsync \
-    unzip zlib1g-dev file wget time libelf-dev zstd libzstd-dev ca-certificates patch \
+    unzip bzip2 xz-utils swig zlib1g-dev file wget time libelf-dev zstd libzstd-dev ca-certificates patch \
     && rm -rf /var/lib/apt/lists/*
 
 ARG USER_ID=501
