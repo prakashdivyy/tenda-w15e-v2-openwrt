@@ -8,29 +8,29 @@ This plan outlines the end-to-end steps required to port, compile, and flash **O
 
 ```mermaid
 flowchart TD
-    subgraph Phase 1: Hardware & Flash Backup
+    subgraph P1["Phase 1: Hardware & Flash Backup"]
         A["Hardware Programmer (CH341A + SOP8 Clip) OR UART"] --> B["Dump 16 MB SPI Flash"]
         B --> C["Extract & Validate 64 KB ART Partition (0xff0000)"]
     end
 
-    subgraph Phase 2: OpenWrt Source & DTS [COMPLETED]
+    subgraph P2["Phase 2: OpenWrt Source & DTS [COMPLETED]"]
         D["Clone OpenWrt 23.05"] --> E["Write Device Tree .dts (qca9531)"]
         E --> F["Register Board in ath79 Target"]
     end
 
-    subgraph Phase 3: Firmware Image Compilation [COMPLETED]
+    subgraph P3["Phase 3: Firmware Image Compilation [COMPLETED]"]
         G["Compile initramfs-kernel.bin"]
         G --> H["Compile squashfs-sysupgrade.bin"]
         H --> I["Wrap Transition Image (openwrt-tenda_w15e-v2-transition.bin)"]
     end
 
-    subgraph Phase 4: Flashing Paths
+    subgraph P4["Phase 4: Flashing Paths"]
         I --> J1["Path A: 2-Stage Web Upgrade (No Soldering)"]
         I --> J2["Path B: Direct UART / TFTP Boot"]
         I --> J3["Path C: Direct Hardware Flash (CH341A)"]
     end
 
-    subgraph Phase 5: Hardware Bring-Up & Validation
+    subgraph P5["Phase 5: Hardware Bring-Up & Validation"]
         J1 --> K["Verify LAN/WAN Switch Ports (qca_shival)"]
         J2 --> K
         J3 --> K
@@ -38,7 +38,7 @@ flowchart TD
         L --> M["Verify Status LEDs & Reset Button GPIOs"]
     end
 
-    Phase 1 --> Phase 2 --> Phase 3 --> Phase 4 --> Phase 5
+    P1 --> P2 --> P3 --> P4 --> P5
 ```
 
 ---
