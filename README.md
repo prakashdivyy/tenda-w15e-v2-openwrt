@@ -15,7 +15,7 @@ This repository contains all source code, Device Tree configurations, patches, a
 | **Kernel Version** | `6.18.64` |
 | **OpenWrt Commit** | `6bd48701eff9ac65bb626b6c903f5f2155bbfa6e` |
 | **Web Interface** | LuCI `0.261121.66053` (`http://192.168.1.1`) |
-| **Filesystem** | SquashFS + JFFS2 overlay (`16064k` firmware image size) |
+| **Filesystem** | SquashFS + JFFS2 overlay (`16000k` firmware image size at `0x050000`) |
 
 ---
 
@@ -133,17 +133,11 @@ sequenceDiagram
 ## Alternative: Testing via UART / TFTP (Zero Flash Touch)
 
 If you have a 3.3V USB-to-UART serial cable connected:
-* **UART Pinout**: Header labeled J1 on board: `GND`, `TX`, `RX`, `VCC` (do NOT connect VCC).
-* **Baudrate**: `115200 8N1`.
+* **UART Pinout**: Header labeled `J7` on V2.1 board (`3.3V`, `TX`, `RX`, `GND` — do NOT connect `3.3V`).
+* **Baudrate**: `128000 8N1` in stock U-Boot (switches to `115200 8N1` once Linux boots).
 
-1. Host `openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` on a local TFTP server (`192.168.0.100`).
-2. Interrupt stock U-Boot at boot:
-   ```text
-   setenv ipaddr 192.168.0.1
-   setenv serverip 192.168.0.100
-   tftpboot 0x80060000 openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin
-   bootm 0x80060000
-   ```
+1. Host `openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` as **`ramdisk.bin`** on a local TFTP server at **`192.168.1.10`**.
+2. Press **`Ctrl+C`** during U-Boot's `Hit ctrl+c: 2 1 0` countdown to enter `upgrade_init`—U-Boot (`192.168.1.1`) automatically fetches `ramdisk.bin` from `192.168.1.10` to `0x80500000` and runs `bootm`.
 3. OpenWrt will boot in RAM for testing without modifying any flash contents.
 
 ---
