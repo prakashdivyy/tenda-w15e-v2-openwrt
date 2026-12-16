@@ -12,7 +12,9 @@
 +  DEVICE_PACKAGES := kmod-ath10k-ct ath10k-firmware-qca9888-ct
 +  IMAGE_SIZE := 16000k
 +  LOADER_TYPE := bin
++  LZMA_TEXT_START := 0x82800000
 +  KERNEL := kernel-bin | append-dtb | lzma | loader-kernel | uImage none
++  KERNEL_INITRAMFS := kernel-bin | append-dtb | lzma | loader-kernel | uImage none
 +  SUPPORTED_DEVICES += tenda,w15e-v2
 +endef
 +TARGET_DEVICES += tenda_w15e-v2

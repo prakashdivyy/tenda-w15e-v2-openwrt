@@ -41,9 +41,11 @@ NPROC=$(nproc)
 if [ ! -d "openwrt/.git" ]; then
     echo "[1/6] Cloning OpenWrt ${BRANCH}..."
     git clone -b "${BRANCH}" https://github.com/openwrt/openwrt.git openwrt
-else
+elif ! git -C openwrt cat-file -e "${OPENWRT_COMMIT}^{commit}" 2>/dev/null; then
     echo "[1/6] Updating existing OpenWrt repository..."
     git -C openwrt fetch origin "${BRANCH}"
+else
+    echo "[1/6] Using cached OpenWrt commit ${OPENWRT_COMMIT}..."
 fi
 
 cd openwrt
@@ -51,7 +53,9 @@ git checkout -- target/linux/ath79/image/generic.mk 2>/dev/null || true
 git checkout "${OPENWRT_COMMIT}"
 
 echo "[2/6] Updating and installing feeds..."
-./scripts/feeds update -a
+if [ ! -d "feeds/packages" ]; then
+    ./scripts/feeds update -a
+fi
 ./scripts/feeds install -a
 
 echo "[3/6] Installing Tenda W15E v2.0 Device Tree and profile..."
@@ -70,7 +74,11 @@ define Device/tenda_w15e-v2
   DEVICE_MODEL := W15E
   DEVICE_VARIANT := v2
   DEVICE_PACKAGES := kmod-ath10k-ct ath10k-firmware-qca9888-ct
-  IMAGE_SIZE := 16064k
+  IMAGE_SIZE := 16000k
+  LOADER_TYPE := bin
+  LZMA_TEXT_START := 0x82800000
+  KERNEL := kernel-bin | append-dtb | lzma | loader-kernel | uImage none
+  KERNEL_INITRAMFS := kernel-bin | append-dtb | lzma | loader-kernel | uImage none
   SUPPORTED_DEVICES += tenda,w15e-v2
 endef
 TARGET_DEVICES += tenda_w15e-v2
