@@ -62,10 +62,10 @@ If you have a **CH341A programmer + SOP8 test clip**:
    ```
 
 ### 1.2 Alternative: Connect UART Serial Console
-* **Pinout**: Locate the 4-pin unpopulated UART header labeled `J1` on the PCB (`VCC 3.3V`, `GND`, `TX`, `RX`).
+* **Pinout**: Locate the 4-pin unpopulated UART header labeled `J7` on the V2.1 PCB (`3.3V`, `TX`, `RX`, `GND` left to right).
   > [!WARNING]
   > **Do NOT connect the 3.3V VCC pin** to your USB-to-UART adapter. Connect only **GND**, **TX**, and **RX** to prevent electrical conflicts.
-* **Serial Parameters**: `115200 8N1`, No flow control.
+* **Serial Parameters**: `128000 8N1` in stock U-Boot (switches to `115200 8N1` once Linux boots), No flow control. (CH341A/CP2102/FT232RL recommended; legacy PL2303 adapters have a ~4–5% baud error at `128000`.)
 
 ---
 
@@ -153,8 +153,14 @@ The working Device Tree has been defined and tested:
 			};
 
 			partition@40000 {
+				label = "u-boot-env";
+				reg = <0x040000 0x010000>;
+				read-only;
+			};
+
+			partition@50000 {
 				label = "firmware";
-				reg = <0x040000 0xfb0000>;
+				reg = <0x050000 0xfa0000>;
 				compatible = "denx,uimage";
 			};
 
@@ -224,10 +230,10 @@ The working Device Tree has been defined and tested:
 
 The images were built cleanly inside the Docker build container (`scripts/docker_build.sh`):
 
-* `bin/openwrt-tenda_w15e-v2-transition.bin` (6.0 MB) — **Stage 1 Transition Web Image**
-* `bin/openwrt-ath79-generic-tenda_w15e-v2-squashfs-sysupgrade.bin` (6.3 MB) — **Stage 2 Final Flash Image**
-* `bin/openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` (6.0 MB) — **Direct TFTP RAM Test Image**
-* `bin/openwrt-tenda_w15e-v2-webupgrade.bin` (6.3 MB) — **Tenda Web Header-Wrapped Sysupgrade Image**
+* `bin/openwrt-tenda_w15e-v2-transition.bin` (7.2 MB) — **Stage 1 Transition Web Image**
+* `bin/openwrt-ath79-generic-tenda_w15e-v2-squashfs-sysupgrade.bin` (7.6 MB) — **Stage 2 Final Flash Image**
+* `bin/openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` (7.2 MB) — **Direct TFTP RAM Test Image (`lzma-loader`, `comp=0` uImage)**
+* `bin/openwrt-tenda_w15e-v2-webupgrade.bin` (7.6 MB) — **Tenda Web Header-Wrapped Sysupgrade Image**
 
 ---
 
@@ -239,15 +245,9 @@ The images were built cleanly inside the Docker build container (`scripts/docker
 3. **Stage 2**: Navigate to OpenWrt LuCI (`192.168.1.1`) $\rightarrow$ **System** $\rightarrow$ **Backup / Flash Firmware**. Upload `openwrt-ath79-generic-tenda_w15e-v2-squashfs-sysupgrade.bin` (uncheck "Keep settings").
 4. Router writes flash and reboots into permanent OpenWrt!
 
-### Option B: Zero-Flash RAM Boot via U-Boot TFTP
-1. Host `openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` on a local TFTP server (`192.168.0.100`).
-2. In U-Boot serial console:
-   ```text
-   setenv ipaddr 192.168.0.1
-   setenv serverip 192.168.0.100
-   tftpboot 0x80060000 openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin
-   bootm 0x80060000
-   ```
+### Option B: Zero-Flash RAM Boot via U-Boot TFTP (`upgrade_init`)
+1. Host `openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` as **`ramdisk.bin`** on a local TFTP server (`192.168.1.10`).
+2. Press **`Ctrl+C`** during U-Boot's `Hit ctrl+c: 2 1 0` countdown (`128000 8N1`)—U-Boot (`192.168.1.1`) automatically downloads `ramdisk.bin` to `0x80500000` and runs `bootm`.
 
 ---
 

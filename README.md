@@ -133,8 +133,9 @@ sequenceDiagram
 ## Alternative: Testing via UART / TFTP (Zero Flash Touch)
 
 If you have a 3.3V USB-to-UART serial cable connected:
-* **UART Pinout**: Header labeled `J7` on V2.1 board (`3.3V`, `TX`, `RX`, `GND` — do NOT connect `3.3V`).
+* **UART Pinout**: Header labeled `J7` on V2.1 (`10039966`) board (`3.3V`, `TX`, `RX`, `GND` — do NOT connect `3.3V`).
 * **Baudrate**: `128000 8N1` in stock U-Boot (switches to `115200 8N1` once Linux boots).
+* **Note on `lzma-loader`**: Stock U-Boot (`Jul 31 2019`) has a small `LzmaDecode` buffer (`0x80500000` → `0x80060000`), so images are built with `lzma-loader` (`uImage none`, `comp=0`) to avoid `Unlzma Kernel Image Not enough space` / `LzmaDecode.c, 557`.
 
 1. Host `openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` as **`ramdisk.bin`** on a local TFTP server at **`192.168.1.10`**.
 2. Press **`Ctrl+C`** during U-Boot's `Hit ctrl+c: 2 1 0` countdown to enter `upgrade_init`—U-Boot (`192.168.1.1`) automatically fetches `ramdisk.bin` from `192.168.1.10` to `0x80500000` and runs `bootm`.
