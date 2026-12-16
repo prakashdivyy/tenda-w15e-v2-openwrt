@@ -40,6 +40,7 @@ This repository contains all source code, Device Tree configurations, patches, a
 openwrt-port/
 ├── README.md                      # Comprehensive installation and development guide
 ├── PLAN.md                        # Reverse-engineering notes and roadmaps
+├── UNBRICK.md                     # Step-by-step UART+TFTP and CH341A SPI recovery guide
 ├── SQUASHFS_PATCH_GUIDE.md        # Technical guide to Tenda's obfuscated SquashFS
 ├── Dockerfile                     # Isolated Ubuntu 22.04 OpenWrt build container
 ├── bin/                           # Compiled firmware output binaries
@@ -54,6 +55,7 @@ openwrt-port/
     ├── docker_build.sh            # One-click automated container build script
     ├── build_openwrt.sh           # Native Linux build script
     ├── wrap_tenda_firmware.py     # Wraps OpenWrt with Tenda 64-byte vendor upgrade header
+    ├── tftp_unbrick.py            # TFTP recovery server for U-Boot upgrade_init (ramdisk.bin)
     └── dump_art_extractor.py      # Extracts and validates the 64 KB ART calibration partition
 ```
 
