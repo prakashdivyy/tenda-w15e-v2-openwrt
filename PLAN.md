@@ -34,7 +34,7 @@ flowchart TD
         J1 --> K["Verify LAN/WAN Switch Ports (qca_shival)"]
         J2 --> K
         J3 --> K
-        K --> L["Verify 2.4GHz (ath9k) & 5GHz (ath10k-ct QCA9888) Radios"]
+        K --> L["Verify 2.4GHz (ath9k) & 5GHz (ath10k QCA9888) Radios"]
         L --> M["Verify Status LEDs & Reset Button GPIOs"]
     end
 
@@ -230,10 +230,12 @@ The working Device Tree has been defined and tested:
 
 The images were built cleanly inside the Docker build container (`scripts/docker_build.sh`):
 
-* `bin/openwrt-tenda_w15e-v2-transition.bin` (7.2 MB) — **Stage 1 Transition Web Image**
-* `bin/openwrt-ath79-generic-tenda_w15e-v2-squashfs-sysupgrade.bin` (7.6 MB) — **Stage 2 Final Flash Image**
-* `bin/openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` (7.2 MB) — **Direct TFTP RAM Test Image (`lzma-loader`, `comp=0` uImage)**
-* `bin/openwrt-tenda_w15e-v2-webupgrade.bin` (7.6 MB) — **Tenda Web Header-Wrapped Sysupgrade Image**
+* `bin/openwrt-tenda_w15e-v2-transition.bin` (7.9 MB) — **Stage 1 Transition Web Image**
+* `bin/openwrt-ath79-generic-tenda_w15e-v2-squashfs-sysupgrade.bin` (8.3 MB) — **Stage 2 Final Flash Image**
+* `bin/openwrt-ath79-generic-tenda_w15e-v2-initramfs-kernel.bin` (7.9 MB) — **Direct TFTP RAM Test Image (`lzma-loader`, `comp=0` uImage)**
+* `bin/openwrt-tenda_w15e-v2-webupgrade.bin` (8.3 MB) — **Tenda Web Header-Wrapped Sysupgrade Image**
+
+Included networking & mesh packages: `wpad-mesh-mbedtls` (802.11s/SAE/802.11k/v/r), `kmod-batman-adv` + `batctl-default` + `luci-proto-batman-adv`, `usteer` + `luci-app-usteer`, `luci-app-sqm`, and mainline `kmod-ath10k` + `ath10k-firmware-qca9888` for 5 GHz mesh backhaul.
 
 ---
 

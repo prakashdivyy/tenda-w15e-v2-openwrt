@@ -9,7 +9,7 @@
 +  DEVICE_VENDOR := Tenda
 +  DEVICE_MODEL := W15E
 +  DEVICE_VARIANT := v2
-+  DEVICE_PACKAGES := kmod-ath10k-ct ath10k-firmware-qca9888-ct
++  DEVICE_PACKAGES := kmod-ath10k ath10k-firmware-qca9888
 +  IMAGE_SIZE := 16000k
 +  LOADER_TYPE := bin
 +  LZMA_TEXT_START := 0x82800000
